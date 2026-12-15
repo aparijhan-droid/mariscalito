@@ -1,9 +1,9 @@
-FROM php:8.2-apache
+FROM php:8.4-apache
 
 # Instalar dependencias del sistema y extensiones PHP para Laravel + MySQL
 RUN apt-get update && apt-get install -y \
-    git unzip libzip-dev libpng-dev libonig-dev libxml2-dev \
-    && docker-php-ext-install pdo_mysql mbstring zip exif pcntl bcmath gd \
+    git unzip libzip-dev libpng-dev libxml2-dev \
+    && docker-php-ext-install pdo_mysql zip exif pcntl bcmath gd \
     && rm -rf /var/lib/apt/lists/*
 
 # Habilitar mod_rewrite de Apache y apuntar a /public
@@ -14,6 +14,7 @@ RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf
 
 # Instalar Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+ENV COMPOSER_ALLOW_SUPERUSER=1
 
 WORKDIR /var/www/html
 COPY . .
